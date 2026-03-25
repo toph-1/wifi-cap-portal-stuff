@@ -1,0 +1,25 @@
+#!/bin/bash
+
+echo "🔍 Scanning Wi-Fi interfaces..."
+
+# Get wireless interfaces
+interfaces=$(iw dev | awk '$1=="Interface"{print $2}')
+
+if [ -z "$interfaces" ]; then
+    echo "❌ No Wi-Fi interfaces found"
+    exit 1
+fi
+
+for iface in $interfaces; do
+    echo ""
+    echo "📡 Interface: $iface"
+
+    # Get SSID (AP name)
+    ssid=$(iw dev "$iface" link | grep SSID | cut -d ' ' -f2-)
+
+    if [ -z "$ssid" ]; then
+        echo "   ❌ Not connected to any network"
+    else
+        echo "   📶 Connected to: $ssid"
+    fi
+done
